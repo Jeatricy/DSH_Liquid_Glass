@@ -1,20 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
 
 // Exercise the installed SDK's DockKit CSS, including its carrier's inline geometry.
 // These fixtures never call DSH APIs or create real terminal/browser sessions.
-export async function exerciseDocking(page, sdkRoot, name) {
-  const directory = `${sdkRoot}/dsh-web-frontend/dist/assets`;
-  const stylesheet = (await readdir(directory)).find(file => /^index-.*\.css$/.test(file));
-  const frontend = await readFile(`${directory}/${stylesheet}`, 'utf8');
-  const hash = frontend.match(/\._tabCell_([\w]+)_\d+/)?.[1];
-  assert.ok(hash, 'Official docking CSS must be present');
-  const dockCss = frontend.slice(frontend.indexOf(`._split_${hash}_`));
-  const names = ['surface', 'tabLayout', 'tabCell', 'tabHost', 'pane', 'tabStrip', 'stripFill', 'stripChrome', 'floatingCell', 'float'];
-  const classes = Object.fromEntries(names.map(local => {
-    const found = dockCss.match(new RegExp(`\\.(_${local}_${hash}_\\d+)`))?.[1];
-    assert.ok(found, `Missing DockKit ${local}`); return [local, found];
-  }));
+export async function exerciseDocking(page, { dockCss, classes }, name) {
   await page.addStyleTag({ content: dockCss });
   await page.evaluate(classes => {
     const cls = window.fixtureClass, frame = document.querySelector('.fixture-frame');

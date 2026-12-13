@@ -1,5 +1,5 @@
 import { FLOW_DURATIONS, PLUGIN_ID, WALLPAPER_DIRECTIONS } from './preferences.js';
-import { buildAdapterCss } from './adapters.js';
+import { buildAdapterCss, MODULE_STYLE_SELECTOR } from './adapters.js';
 
 export function mountTheme({ document, window, theme, store, css, tokens, controlsCss }) {
   const body = document.body;
@@ -29,7 +29,7 @@ export function mountTheme({ document, window, theme, store, css, tokens, contro
   // Official plugin styles may arrive after this plugin. Observe only <head>
   // metadata, never mutations in conversations, editors or streaming messages.
   const observer = new window.MutationObserver(records => {
-    const officialStyle = node => node.nodeType === 1 && node.matches?.('style[data-plugin-css]') && node.dataset.plugin !== PLUGIN_ID;
+    const officialStyle = node => node?.nodeType === 1 && node.matches(MODULE_STYLE_SELECTOR) && node.dataset.plugin !== PLUGIN_ID;
     const owner = record => record.target.nodeType === 1 ? record.target : record.target.parentElement;
     if (!records.some(record => officialStyle(owner(record)) || [...record.addedNodes, ...record.removedNodes].some(officialStyle)) || scheduled) return;
     scheduled = true;
@@ -38,7 +38,7 @@ export function mountTheme({ document, window, theme, store, css, tokens, contro
   observer.observe(document.head, { childList: true, subtree: true, characterData: true });
   refreshAdapters();
   function restoreAppearance() {
-    releaseTokens?.();
+    const release = releaseTokens;
     releaseTokens = null;
     for (const [name, value] of previousAttributes) {
       if (value === null) body.removeAttribute(name); else body.setAttribute(name, value);
@@ -46,6 +46,8 @@ export function mountTheme({ document, window, theme, store, css, tokens, contro
     for (const [name, [value, priority]] of previousProperties) {
       if (value) body.style.setProperty(name, value, priority); else body.style.removeProperty(name);
     }
+    // The host publishes theme/change synchronously; listeners may throw.
+    release?.();
   }
   function sync() {
     const state = store.getSnapshot();
@@ -71,15 +73,13 @@ export function mountTheme({ document, window, theme, store, css, tokens, contro
     if (!releaseTokens) releaseTokens = theme.overrideTokens(PLUGIN_ID, tokens);
   }
   const unsubscribe = store.subscribe(sync);
-  try { sync(); } catch (error) {
-    unsubscribe(); observer.disconnect(); restoreAppearance();
-    material.remove(); controls.remove(); adapters.remove();
-    throw error;
-  }
-  return () => {
+  function unmount() {
     if (disposed) return;
     disposed = true;
-    unsubscribe(); observer.disconnect(); restoreAppearance();
+    unsubscribe(); observer.disconnect();
     material.remove(); controls.remove(); adapters.remove();
-  };
+    restoreAppearance();
+  }
+  try { sync(); } catch (error) { unmount(); throw error; }
+  return unmount;
 }

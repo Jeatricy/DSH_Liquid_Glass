@@ -36,9 +36,23 @@ const SURFACES = [
   ['[data-message-bubble] ::selection', 'background: rgb(255 255 255 / .28);'],
 ];
 
-export function resolveModuleClass(document, packageName, moduleName, localName) {
+// DSH 0.3 separates the stylesheet owner and source path. Index once per
+// refresh: a renderer can install many styles, including nested client modules.
+export const MODULE_STYLE_SELECTOR = 'style[data-plugin-css], style[data-plugin][data-path$=".module.css"]';
+
+function indexStyles(document) {
+  const styles = new Map();
+  for (const tag of document.head.querySelectorAll(MODULE_STYLE_SELECTOR)) {
+    const { pluginCss, plugin, path } = tag.dataset;
+    const id = pluginCss ?? `${plugin}/${path.split('/').pop()}`;
+    if (!styles.has(id)) styles.set(id, tag);
+  }
+  return styles;
+}
+
+export function resolveModuleClass(document, packageName, moduleName, localName, styles = indexStyles(document)) {
   const id = `@deepseek-ai/dsh-client-${packageName}/${moduleName}.module.css`;
-  const style = [...document.querySelectorAll('style[data-plugin-css]')].find(tag => tag.dataset.pluginCss === id);
+  const style = styles.get(id);
   if (!style) return null;
   const escaped = localName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return style.textContent.match(new RegExp(`\\.([\\w-]+_${escaped})(?![\\w-])`))?.[1] ?? null;
@@ -49,9 +63,10 @@ export function buildSurfaceCss() {
 }
 
 export function buildAdapterCss(document) {
+  const styles = indexStyles(document);
   const rules = [];
   for (const [packageName, moduleName, names, declarations] of MODULES) {
-    const classes = names.map(name => resolveModuleClass(document, packageName, moduleName, name)).filter(Boolean);
+    const classes = names.map(name => resolveModuleClass(document, packageName, moduleName, name, styles)).filter(Boolean);
     if (!classes.length) continue;
     // Repeating our body gate wins over DSH's platform-specific component rules.
     const selectors = classes.map(name => `${SCOPE}[data-dsh-liquid-glass] .${name}`).join(',\n');
@@ -66,8 +81,8 @@ export function buildAdapterCss(document) {
     }
   }
   rules.push(buildSurfaceCss());
-  const frame = resolveModuleClass(document, 'ui-layout', 'AppFrame', 'frame');
-  const sidebar = resolveModuleClass(document, 'ui-layout', 'AppFrame', 'sidebarCol');
+  const frame = resolveModuleClass(document, 'ui-layout', 'AppFrame', 'frame', styles);
+  const sidebar = resolveModuleClass(document, 'ui-layout', 'AppFrame', 'sidebarCol', styles);
   if (frame && sidebar) {
     rules.push(`${SCOPE}[data-dsh-liquid-glass] .${frame}[data-sidebar-collapsed] .${sidebar} { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }`);
     rules.push(`html[data-fullscreen] ${SCOPE} .${frame} { margin: 0; top: 0; left: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }`);

@@ -1,8 +1,13 @@
 import { createPreferenceStore, DEFAULTS, FLOW_DURATIONS, WALLPAPER_DIRECTIONS } from './preferences.js';
 import { mountTheme } from './runtime.js';
 
-export function createClientPlugin(React, { Switch }, assets) {
+export function createClientPlugin(React, assets) {
   const h = React.createElement;
+  function Switch({ checked, label, onChange }) {
+    return h('button', { type: 'button', className: 'dsh-lg-switch', role: 'switch',
+      'aria-label': label, 'aria-checked': checked, onClick: () => onChange(!checked) },
+      h('span', { 'aria-hidden': true }));
+  }
   function Droplet({ size = 18 }) {
     return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': true },
       h('path', { d: 'M12 2.5C9.2 6.1 5 10.1 5 14.1a7 7 0 0 0 14 0C19 10.1 14.8 6.1 12 2.5Z', stroke: 'currentColor', strokeWidth: 1.6 }),
@@ -15,7 +20,7 @@ export function createClientPlugin(React, { Switch }, assets) {
       ctx.effect(() => {
         try {
           const unmount = mountTheme({ document, window, theme: ctx.theme, store, ...assets });
-          return () => { unmount(); store.dispose(); };
+          return () => { try { unmount(); } finally { store.dispose(); } };
         } catch (error) { store.dispose(); throw error; }
       }, 'liquid-glass: appearance and reversible material styles');
       function Settings({ compact = false }) {

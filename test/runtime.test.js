@@ -541,6 +541,43 @@ test('adapters only target resolved components while the plugin body gate is ena
   assert.equal(bubble.querySelector('a').matches(textRule.selectorText), false);
 });
 
+test('renderer styles resolve by owner and nested path across insertion, reload and removal', async t => {
+  const window = page(t);
+  const { document } = window;
+  const style = (owner, path, css) => {
+    const tag = document.createElement('style');
+    tag.dataset.plugin = `@deepseek-ai/dsh-client-${owner}`;
+    tag.dataset.path = path;
+    tag.textContent = css;
+    return tag;
+  };
+  const path = 'src/client/chat/AssistantMarkdown.module.css';
+  document.head.append(
+    style('ui-layout', path, '.decoy_root {}'),
+    style('ui-chat', 'src/client/OtherAssistantMarkdown.module.css', '.unrelated_root {}'),
+    style('ui-layout', 'src/client/AppFrame.module.css', '.frameA_frame {}'),
+  );
+  const { unmount } = runtime(t, window);
+  const adapter = adapterStyle(document);
+  assert.match(adapter.textContent, /\.frameA_frame/);
+  assert.equal(resolveModuleClass(document, 'ui-chat', 'AssistantMarkdown', 'root'), null);
+  const tag = style('ui-chat', path, '._2Ab-C_root {}');
+  document.head.append(tag);
+  await nextTurn();
+  assert.match(adapter.textContent, /\._2Ab-C_root/);
+  tag.firstChild.data = '.reloaded_root {}';
+  await nextTurn();
+  assert.match(adapter.textContent, /\.reloaded_root/);
+  assert.doesNotMatch(adapter.textContent, /_2Ab-C_root|decoy_root|unrelated_root/);
+  tag.remove();
+  await nextTurn();
+  assert.doesNotMatch(adapter.textContent, /reloaded_root/);
+  unmount();
+  document.head.append(tag);
+  await nextTurn();
+  assert.equal(ownedStyles(document).length, 0);
+});
+
 test('late official styles and replacements resolve their current hashes and remove stale adapters', async t => {
   const window = page(t);
   const { document } = window;
@@ -642,6 +679,26 @@ function installBrowserGlobals(t, window) {
   }
 }
 
+test('a throwing theme listener cannot leave styles or storage listeners after uninstall', t => {
+  const window = page(t);
+  installBrowserGlobals(t, window);
+  const removed = t.mock.method(window, 'removeEventListener');
+  const failure = new AggregateError([new Error('listener failed')], 'theme/change');
+  let uninstall;
+  const release = t.mock.fn(() => { throw failure; });
+  createClientPlugin(React, assets).apply({
+    theme: { overrideTokens: () => release },
+    effect(setup) { uninstall = setup(); },
+    slots: { inject() {} },
+  });
+  assert.throws(uninstall, error => error === failure);
+  assertNoAppearance(window.document.body);
+  assert.equal(ownedStyles(window.document).length, 0);
+  assert.ok(removed.mock.calls.some(call => call.arguments[0] === 'storage'));
+  uninstall();
+  assert.equal(release.mock.callCount(), 1);
+});
+
 test('the client effect releases both the runtime observer and storage listener on uninstall', async t => {
   const window = page(t);
   const observers = trackObservers(window);
@@ -651,7 +708,7 @@ test('the client effect releases both the runtime observer and storage listener 
   installBrowserGlobals(t, window);
   let uninstall;
   t.after(() => uninstall?.());
-  const plugin = createClientPlugin(React, { Switch: 'button' }, assets);
+  const plugin = createClientPlugin(React, assets);
   plugin.apply({
     theme,
     effect(setup) { uninstall = setup(); },

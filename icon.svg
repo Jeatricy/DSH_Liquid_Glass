@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#ffb2c6"/><stop offset=".35" stop-color="#b4a1ee"/><stop offset=".7" stop-color="#9aead8"/><stop offset="1" stop-color="#8ccdf8"/></linearGradient><linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient></defs><rect x="4" y="4" width="120" height="120" rx="32" fill="url(#bg)"/><path d="M64 22C52 38 34 55 34 73a30 30 0 0 0 60 0C94 55 76 38 64 22Z" fill="url(#glass)" stroke="#fff" stroke-opacity=".85" stroke-width="2"/><path d="M48 73a16 16 0 0 0 16 16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none" role="img" aria-label="Liquid glass">
+  <defs>
+    <linearGradient id="glass-drop" x1="10" y1="7" x2="24" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#47CCCB"/>
+      <stop offset="1" stop-color="#7064DF"/>
+    </linearGradient>
+  </defs>
+  <path d="M18.94 6.98C21.44 10 27 15.55 27 20a9 9 0 1 1-18 0c0-4.45 5.56-10 8.06-13.02a1.22 1.22 0 0 1 1.88 0Z" fill="url(#glass-drop)" fill-opacity=".53"/>
+  <path d="M9 20c3.8-3.46 6.54-2.43 9.56-.61C21.38 21.1 24.19 21.22 27 19.8V20a9 9 0 1 1-18 0Z" fill="url(#glass-drop)"/>
+  <path d="M9 20c3.7 3.3 7.18 1.58 10.2-.75 2.94-2.26 4.95-3.12 7.13-2.1A9 9 0 1 1 9 20Z" fill="url(#glass-drop)" fill-opacity=".68"/>
+</svg>
