@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 // Exercise the installed SDK's DockKit CSS, including its carrier's inline geometry.
 // These fixtures never call DSH APIs or create real terminal/browser sessions.
-export async function exerciseDocking(page, { dockCss, classes }, name) {
+export async function exerciseDocking(page, { dockCss, classes }, name, writeArtifacts) {
   await page.addStyleTag({ content: dockCss });
   await page.evaluate(classes => {
     const cls = window.fixtureClass, frame = document.querySelector('.fixture-frame');
@@ -57,7 +57,7 @@ export async function exerciseDocking(page, { dockCss, classes }, name) {
   assert.equal(layout.bottom, layout.leftBottom);
   assert.equal(layout.right, (await page.viewportSize()).width - 10);
   assert.ok(layout.controlsFit && layout.innerFits);
-  await page.screenshot({ path: `artifacts/right-sidebar-${name}.png`, fullPage: true });
+  if (writeArtifacts) await page.screenshot({ path: `artifacts/right-sidebar-${name}.png`, fullPage: true });
 
   await page.evaluate(() => {
     const layout = document.querySelector('[data-test-dock-layout]');

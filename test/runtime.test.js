@@ -709,11 +709,22 @@ test('the client effect releases both the runtime observer and storage listener 
   let uninstall;
   t.after(() => uninstall?.());
   const plugin = createClientPlugin(React, assets);
+  const slots = [];
   plugin.apply({
     theme,
     effect(setup) { uninstall = setup(); },
-    slots: { inject(_name, setup) { setup(); }, register() {} },
+    slots: {
+      inject(name, setup) {
+        setup();
+        assert.equal(slots.at(-1), name);
+      },
+      register({ name }, component) {
+        assert.equal(typeof component, 'function');
+        slots.push(name);
+      },
+    },
   });
+  assert.deepEqual(slots.sort(), ['settings.general.item', 'sidebar.footer.action']);
   assert.equal(typeof uninstall, 'function');
   assert.equal(active.size, 1);
   assert.equal(window.document.body.getAttribute('data-lg-material'), 'clear');

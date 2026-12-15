@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
+import { resolveModuleClass } from '../src/adapters.js';
 
 const sdkRoot = process.env.DSH_SDK_REFERENCE_DIR || '.cache/dsh/node_modules/@deepseek-ai';
 export const { version: sdkVersion } = JSON.parse(await readFile(`${sdkRoot}/dsh-client-ui-theme/package.json`, 'utf8'));
@@ -48,7 +49,22 @@ if (sdkVersion.startsWith('0.2.')) {
     }
   }
 }
-assert.ok(sdkStyles.some(sheet => sheet.id.endsWith('/AppFrame.module.css')), 'Missing AppFrame styles');
+const modules = new Map(sdkStyles.map(({ id, css }) => [id, { textContent: css }]));
+for (const [owner, moduleName, locals] of [
+  ['layout', 'AppFrame', ['frame', 'centerCol', 'bottomRow', 'sidebarCol', 'rightbarCol']],
+  ['sidebar', 'SidebarRoot', ['root', 'newSession', 'brandMark']],
+  ['conversation', 'ConversationRoot', ['root', 'header', 'composerSeat']],
+  ['conversation', 'InputBar', ['primary']],
+  ['conversation', 'ContextMeter', ['panel']],
+  ['chat', 'AssistantMarkdown', ['root']],
+  ['chat', 'stat-dialog', ['panel']],
+  ['settings-general', 'SettingsRoot', ['panel', 'nav', 'active']],
+  ['sidebar-right', 'SidebarRight', ['panel']],
+]) {
+  for (const local of locals) {
+    assert.ok(resolveModuleClass(null, `ui-${owner}`, moduleName, local, modules), `Missing ${owner}/${moduleName}.${local}`);
+  }
+}
 const names = ['surface', 'tabLayout', 'tabCell', 'tabHost', 'pane', 'tabStrip', 'stripFill', 'stripChrome', 'floatingCell', 'float'];
 const classes = Object.fromEntries(names.map(local => {
   const pattern = hash ? `_${local}_${hash}_\\d+` : `[\\w-]+_${local}`;

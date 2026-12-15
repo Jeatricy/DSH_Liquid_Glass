@@ -21,7 +21,8 @@ const definitions = await Promise.all([
 const bundle = await readFile('dist/client.js', 'utf8');
 const executablePath = [process.env.DSH_TEST_BROWSER, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(path => path && existsSync(path));
 const browser = await chromium.launch({ executablePath, headless: true });
-await mkdir('artifacts', { recursive: true });
+const writeArtifacts = !process.argv.includes('--no-artifacts');
+if (writeArtifacts) await mkdir('artifacts', { recursive: true });
 const report = { kind: 'offline-browser-regression', officialSdk: sdkVersion, results: [] };
 try {
   for (const [name, width, height, dark, reduced] of [['light', 1360, 900, false, false], ['dark', 1360, 900, true, false], ['mobile', 390, 844, false, false], ['reduced', 1100, 840, false, true]]) {
@@ -136,7 +137,7 @@ try {
     assert.deepEqual(shell, { x: 0, y: 0, width, height, border: '0px', radius: '0px' });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'outer frame must fit the viewport');
-    await page.screenshot({ path: `artifacts/preview-${name}.png`, fullPage: true });
+    if (writeArtifacts) await page.screenshot({ path: `artifacts/preview-${name}.png`, fullPage: true });
     if (width < 640) await page.evaluate(() => document.body.append(document.getElementById('footer')));
     const launcher = page.getByRole('button', { name: '液态玻璃外观', exact: true });
     assert.equal(await launcher.innerText(), '');
@@ -171,7 +172,7 @@ try {
     assert.equal(await page.locator('svg[data-lg-filter], [data-lg-lens]').count(), 0);
     if (name === 'light') {
       await page.keyboard.press('Escape');
-      await page.screenshot({ path: 'artifacts/preview-white.png', fullPage: true });
+      if (writeArtifacts) await page.screenshot({ path: 'artifacts/preview-white.png', fullPage: true });
       await page.getByRole('button', { name: '液态玻璃外观', exact: true }).click();
     }
     const rgb = dialog.getByRole('button', { name: /虹波/ });
@@ -272,10 +273,10 @@ try {
     assert.equal(await enable.getAttribute('aria-checked'), 'true');
     assert.ok(await flow.isEnabled());
     await dialog.getByRole('button', { name: '恢复默认', exact: true }).click();
-    await page.screenshot({ path: `artifacts/controls-${name}.png`, fullPage: true });
+    if (writeArtifacts) await page.screenshot({ path: `artifacts/controls-${name}.png`, fullPage: true });
     await page.keyboard.press('Escape');
     assert.equal(await page.getByRole('button', { name: '液态玻璃外观', exact: true }).evaluate(el => el === document.activeElement), true);
-    const docking = width >= 1100 ? await exerciseDocking(page, dockingStyles, name) : null;
+    const docking = width >= 1100 ? await exerciseDocking(page, dockingStyles, name, writeArtifacts) : null;
     await page.evaluate(() => window.cleanupPlugin());
     assert.equal(await page.locator('style[data-plugin="dsh-liquid-glass"]').count(), 0);
     assert.equal(await page.locator('svg[data-lg-filter], [data-lg-lens]').count(), 0);
@@ -285,6 +286,6 @@ try {
     report.results.push({ name, viewport: { width, height }, passed: true, material, docking, flowMotion: reduced ? 'static' : 'eight directions', staticDirection: true, removedControlsAbsent: true, outerFrameRemoved: true, inputWorks: true, dialogFits: true, keyboardWorks: true, disabledRestoresNative: true, disposedCleanly: true, errors });
     await page.close();
   }
-  await writeFile('artifacts/browser-report.json', JSON.stringify(report, null, 2));
+  if (writeArtifacts) await writeFile('artifacts/browser-report.json', JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser.close(); }

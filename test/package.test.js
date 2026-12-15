@@ -8,6 +8,12 @@ import * as React from 'react';
 const require = createRequire(import.meta.url);
 const manifest = require('../package.json');
 
+test('the release allows only the six validated DSH builds', () => {
+  assert.deepEqual(manifest.engines.dsh.split(/\s*\|\|\s*/).sort(), [
+    '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.3', '0.2.2-rc.5', '0.3.0-rc.1', '0.3.0-rc.2',
+  ]);
+});
+
 test('the release includes exported locale metadata and the README preview', async () => {
   for (const language of ['en', 'zh']) {
     const file = `locale/${language}.json`;

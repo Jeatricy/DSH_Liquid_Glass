@@ -1,4 +1,4 @@
-/* dsh-liquid-glass 1.6.2 | MIT | uses DSH shared React */
+/* dsh-liquid-glass 1.6.3 | MIT | uses DSH shared React */
 window.__ModuleLoader__.load({
   id: 'dsh-liquid-glass',
   factory(require) {
