@@ -1,10 +1,14 @@
 # DSH Liquid Glass
 
-DeepSeek Harness 的全局玻璃主题，提供清透与磨砂面板、可调的流动背景，以及统一的左右侧栏圆角。当前版本 **1.6.3**，支持 **DSH 0.2.1-rc.5**、**0.2.2-rc.1**、**0.2.2-rc.3**、**0.2.2-rc.5**、**0.3.0-rc.1** 和 **0.3.0-rc.2**。使用官方 Cordis、Theme 和 UI 槽位接口。
+DeepSeek Harness 的全局玻璃主题，提供清透与磨砂面板、可调的流动背景，以及统一的左右侧栏圆角。当前版本 **1.6.4**，支持 **DSH 0.2.1-rc.5**、**0.2.2-rc.1**、**0.2.2-rc.3**、**0.2.2-rc.5**、**0.3.0-rc.1**、**0.3.0-rc.2** 和 **0.3.0-rc.3**。使用官方 Cordis、Theme 和 UI 槽位接口。
 
 ![界面预览](docs/images/preview.png)
 
 上图为使用官方样式构造的离线示例，展示极光配色、色卡缩略图和静态渐变方向设置。
+
+## 1.6.4 更新
+
+- 支持 DSH 0.3.0-rc.3，保留此前六个版本的支持。已用桌面版 SDK 核对主题、侧栏、输入区和停靠面板的样式，原有偏好设置不变。
 
 ## 1.6.3 更新
 
@@ -69,7 +73,7 @@ Windows 10 的窗口外轮廓和右上三键由原生桌面壳管理。主题覆
 
 ## 开发与验证
 
-插件开发需要 Node.js 22+ 和 pnpm。启动 DSH 0.3.0-rc.2 本身需使用其支持的 Node.js 版本（`^24.22.3 || >=26.13.1`）；官方桌面版已内置。插件运行时无额外 npm 依赖，React 使用 DSH 共享实例。
+插件开发需要 Node.js 22+ 和 pnpm。启动 DSH 0.3.0-rc.3 本身需使用其支持的 Node.js 版本（`^24.22.3 || >=26.13.1`）；官方桌面版已内置。插件运行时无额外 npm 依赖，React 使用 DSH 共享实例。
 
 ```powershell
 git clone https://github.com/Jeatricy/DSH_Liquid_Glass.git
@@ -92,8 +96,8 @@ pnpm run pack
 ```powershell
 # Windows 标准安装路径会自动识别；非标准路径加 --archive 指定 app.asar。
 # 目录名建议带上 DSH 版本，便于对不同版本分别回归。
-python scripts/inspect-dsh.py .cache/dsh-0.3.0-rc.2
-$env:DSH_SDK_REFERENCE_DIR = ".cache/dsh-0.3.0-rc.2/node_modules/@deepseek-ai"
+python scripts/inspect-dsh.py .cache/dsh-0.3.0-rc.3
+$env:DSH_SDK_REFERENCE_DIR = ".cache/dsh-0.3.0-rc.3/node_modules/@deepseek-ai"
 pnpm run test:sdk
 pnpm run test:browser --no-artifacts   # 省略此参数会写入 artifacts 目录
 ```

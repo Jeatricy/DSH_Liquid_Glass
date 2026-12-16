@@ -8,9 +8,9 @@ import * as React from 'react';
 const require = createRequire(import.meta.url);
 const manifest = require('../package.json');
 
-test('the release allows only the six validated DSH builds', () => {
+test('the release allows only the seven validated DSH builds', () => {
   assert.deepEqual(manifest.engines.dsh.split(/\s*\|\|\s*/).sort(), [
-    '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.3', '0.2.2-rc.5', '0.3.0-rc.1', '0.3.0-rc.2',
+    '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.3', '0.2.2-rc.5', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3',
   ]);
 });
 
