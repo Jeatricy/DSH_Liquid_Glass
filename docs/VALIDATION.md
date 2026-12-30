@@ -1,5 +1,12 @@
 # 验证记录
 
+## 1.6.5 与 DSH 0.4.0-rc.2
+
+- **版本门槛**：桌面版 `evaluatePluginCompatibility` 接受清单中的八个版本，拒绝 `0.2.2-rc.4`、`0.3.0-alpha.1`、`0.3.0-rc.4`、`0.3.0`、`0.4.0-alpha.1`、`0.4.0-rc.1` 和 `0.4.0`。`0.3.0-rc.4` 至 `0.4.0-rc.2` 升级指南中的请求恢复、工作区环境和定时任务变更不涉及本主题；`settings.general.item` 与 `sidebar.footer.action` 槽位仍然存在。
+- **样式与回归**：Node.js 24.22.3 下构建和 40 项测试通过。从安装版 `0.4.0-rc.2` 读取官方注册的 59 张样式表，19 个组件类名和 10 个 DockKit 类名全部解析成功；`settings.general.item`、`sidebar.footer.action` 及 `shell.overlay` 槽位定义核对无误。62 个主题 token 中 61 个在 `0.4.0` 主题样式表中定义；`--dsw-specific-sidebar-nav-item-hover` 在 `0.4.0` 已被宿主移除（Windows 侧栏悬停改用插件已覆盖的 `--dsw-alias-interactive-bg-hover`），保留声明仅用于旧版本。新增的 `sidebar-glass-*` / `sidebar-wash-*` 变量仅作用于 `html[data-platform=darwin]`（macOS），Windows 侧栏底色仍由已覆盖的 `--dsw-specific-sidebar-fill` 控制。
+- **离线浏览器**：使用安装版官方样式跑浅色、深色、小屏和减少动效四组场景，全部 `passed: true`、控制台与页面零报错（`--no-artifacts`）。
+- **桌面实装**：已通过官方 `dsh plugin add` 安装到本机 `desktop` profile 并在 DSH 0.4.0-rc.2 桌面窗口实测：插件管理器显示 `v1.6.5`、组件绿点「运行中」且开关开启，侧栏左下角水滴入口与圆角面板正常渲染。
+
 ## 1.6.4 与 DSH 0.3.0-rc.3
 
 - **版本门槛**：桌面版兼容检查接受清单中的七个版本，拒绝 `0.2.2-rc.4`、`0.3.0-alpha.1`、`0.3.0-rc.4` 和 `0.3.0`。rc.2 升级索引中的聊天预设和电脑操作变更不影响主题。
